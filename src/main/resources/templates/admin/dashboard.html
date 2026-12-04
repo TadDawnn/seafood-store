@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/admin-layout}">
+<body>
+
+<div layout:fragment="content">
+    <div class="container-fluid">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="text-primary fw-bold"><i class="fas fa-chart-line me-2"></i>Thống Kê Doanh Thu</h3>
+
+            <form th:action="@{/admin/revenue}" method="get" class="d-flex align-items-center bg-white p-2 rounded shadow-sm border">
+                <label for="date" class="me-2 fw-bold text-secondary mb-0">Chọn ngày:</label>
+                <input type="date" id="date" name="date" class="form-control form-control-sm me-2" th:value="${selectedDate}">
+                <button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-filter"></i> Lọc</button>
+            </form>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-md-4">
+                <div class="card shadow-sm border-0 bg-primary text-white h-100">
+                    <div class="card-body d-flex align-items-center">
+                        <div class="me-3">
+                            <div class="bg-white text-primary rounded-circle d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                                <i class="fas fa-calendar-day fa-2x"></i>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="mb-1 fw-bold" style="opacity: 0.8;">DOANH THU NGÀY CHỌN</p>
+                            <h3 class="mb-0 text-white" th:text="${#numbers.formatDecimal(dailyRevenue, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card shadow-sm border-0 bg-success text-white h-100">
+                    <div class="card-body d-flex align-items-center">
+                        <div class="me-3">
+                            <div class="bg-white text-success rounded-circle d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                                <i class="fas fa-calendar-alt fa-2x"></i>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="mb-1 fw-bold" style="opacity: 0.8;">DOANH THU THÁNG</p>
+                            <h3 class="mb-0 text-white" th:text="${#numbers.formatDecimal(monthlyRevenue, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card shadow-sm border-0 bg-warning text-dark h-100">
+                    <div class="card-body d-flex align-items-center">
+                        <div class="me-3">
+                            <div class="bg-white text-warning rounded-circle d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                                <i class="fas fa-calendar-check fa-2x"></i>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="mb-1 fw-bold" style="opacity: 0.8;">DOANH THU NĂM</p>
+                            <h3 class="mb-0 text-dark" th:text="${#numbers.formatDecimal(yearlyRevenue, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0 text-secondary"><i class="fas fa-chart-bar me-2"></i>Biểu đồ doanh thu 7 ngày gần nhất</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="revenueChart" height="100"></canvas>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        // Lấy dữ liệu từ Model Spring Boot
+        var labels = /*[[${chartLabels}]]*/ ['Ngày 1', 'Ngày 2', 'Ngày 3', 'Ngày 4', 'Ngày 5', 'Ngày 6', 'Ngày 7'];
+        var dataValues = /*[[${chartData}]]*/ [0, 0, 0, 0, 0, 0, 0];
+
+        // Cấu hình vẽ biểu đồ
+        var ctx = document.getElementById('revenueChart').getContext('2d');
+        var revenueChart = new Chart(ctx, {
+            type: 'bar', // Loại biểu đồ cột
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Doanh thu (VNĐ)',
+                    data: dataValues,
+                    backgroundColor: 'rgba(0, 119, 182, 0.7)', // Màu xanh dương giống tông màu chủ đạo
+                    borderColor: 'rgba(0, 119, 182, 1)',
+                    borderWidth: 1,
+                    borderRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value, index, values) {
+                                // Format số tiền VNĐ trên trục Y
+                                return value.toLocaleString('vi-VN') + ' đ';
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.raw.toLocaleString('vi-VN') + ' VNĐ';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        /*]]>*/
+    </script>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="utf-8">
+    <title>Hải Sản Tươi Sống - Cửa Hàng Hải Sản Cao Cấp</title>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <meta content="" name="keywords">
+    <meta content="" name="description">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Raleway:wght@600;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css"/>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
+
+    <link th:href="@{/lib/lightbox/css/lightbox.min.css}" rel="stylesheet">
+    <link th:href="@{/lib/owlcarousel/assets/owl.carousel.min.css}" rel="stylesheet">
+    <link th:href="@{/css/bootstrap.min.css}" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+
+    <style>
+        .pagination .disabled {
+            pointer-events: none;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+
+<body>
+
+<div id="spinner" class="show w-100 vh-100 bg-white position-fixed translate-middle top-50 start-50  d-flex align-items-center justify-content-center">
+    <div class="spinner-grow text-primary" role="status"></div>
+</div>
+<div class="container-fluid fixed-top">
+    <div class="container topbar bg-primary d-none d-lg-block">
+        <div class="d-flex justify-content-between">
+            <div class="top-info ps-2">
+                <small class="me-3"><i class="fas fa-map-marker-alt me-2 text-secondary"></i> <a href="#" class="text-white">TP. Hồ Chí Minh, Việt Nam</a></small>
+                <small class="me-3"><i class="fas fa-envelope me-2 text-secondary"></i><a href="#" class="text-white">contact@seafoodstore.com</a></small>
+            </div>
+            <div class="top-link pe-2">
+                <a href="#" class="text-white"><small class="text-white mx-2">Chính sách bảo mật</small>/</a>
+                <a href="#" class="text-white"><small class="text-white mx-2">Điều khoản sử dụng</small>/</a>
+                <a th:href="@{/contact}" class="text-white"><small class="text-white ms-2">Liên hệ</small></a>
+            </div>
+        </div>
+    </div>
+    <div class="container px-0">
+        <nav class="navbar navbar-light bg-white navbar-expand-xl">
+            <a th:href="@{/}" class="navbar-brand"><h1 class="text-primary display-6">SeafoodStore</h1></a>
+            <button class="navbar-toggler py-2 px-3" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+                <span class="fa fa-bars text-primary"></span>
+            </button>
+            <div class="collapse navbar-collapse bg-white" id="navbarCollapse">
+                <div class="navbar-nav mx-auto">
+                    <a th:href="@{/}" class="nav-item nav-link active">Trang Chủ</a>
+                    <a th:href="@{/shop}" class="nav-item nav-link">Danh Mục</a>
+                    <div class="nav-item dropdown">
+                        <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Trang</a>
+                        <div class="dropdown-menu m-0 bg-secondary rounded-0">
+                            <a th:href="@{/cart}" class="dropdown-item">Giỏ Hàng</a>
+                            <a th:href="@{/checkout}" class="dropdown-item">Thanh Toán</a>
+                            <a href="#" class="dropdown-item">Đánh Giá</a>
+                        </div>
+                    </div>
+                    <a th:href="@{/contact}" class="nav-item nav-link">Liên Hệ</a>
+                </div>
+                <div class="d-flex m-3 me-0">
+                    <button class="btn-search btn border border-secondary btn-md-square rounded-circle bg-white me-4" data-bs-toggle="modal" data-bs-target="#searchModal"><i class="fas fa-search text-primary"></i></button>
+                    <a th:href="@{/cart}" class="position-relative me-4 my-auto">
+                        <i class="fa fa-shopping-bag fa-2x"></i>
+                        <span id="cart-badge" class="position-absolute bg-secondary rounded-circle d-flex align-items-center justify-content-center text-dark px-1" style="top: -5px; left: 15px; height: 20px; min-width: 20px;" th:text="${session.cart != null ? session.cart.size() : 0}">0</span>
+                    </a>
+
+                    <div th:if="${session.loggedInUser != null}" class="nav-item dropdown my-auto text-secondary">
+                        <a href="#" class="nav-link dropdown-toggle d-flex align-items-center" data-bs-toggle="dropdown" style="padding: 0;">
+                            <i class="fas fa-user fa-2x text-primary"></i>
+                            <span class="text-dark fw-bold ms-2" th:text="${session.loggedInUser.fullName != null ? session.loggedInUser.fullName : session.loggedInUser.username}">User</span>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end m-0 bg-secondary rounded-0" style="top: 100%; right: 0; left: auto;">
+                            <a th:href="@{/profile}" class="dropdown-item"><i class="fas fa-id-badge me-2"></i>Thông tin cá nhân</a>
+
+                            <a th:if="${session.loggedInUser.role == 'ADMIN'}" th:href="@{/admin/products}" class="dropdown-item text-primary fw-bold">
+                                <i class="fas fa-cogs me-2"></i>Quản lý sản phẩm
+                            </a>
+
+                            <a th:href="@{/logout}" class="dropdown-item text-danger"><i class="fas fa-sign-out-alt me-2"></i>Đăng xuất</a>
+                        </div>
+                    </div>
+                    <div th:unless="${session.loggedInUser != null}" class="nav-item dropdown my-auto text-secondary">
+                        <a th:href="@{/login}" class="my-auto text-secondary">
+                            <i class="fas fa-user fa-2x"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </div>
+</div>
+<div class="modal fade" id="searchModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-fullscreen">
+        <div class="modal-content rounded-0">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">Tìm kiếm hải sản</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body d-flex align-items-center">
+                <form th:action="@{/shop}" method="get" class="w-75 mx-auto d-flex">
+                    <div class="input-group w-100">
+                        <input type="search" name="keyword" class="form-control p-3" placeholder="Nhập từ khóa tìm kiếm..." aria-describedby="search-icon-1">
+                        <button type="submit" class="input-group-text p-3" id="search-icon-1"><i class="fa fa-search"></i></button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="container-fluid py-5 mb-5 hero-header">
+    <div class="container py-5">
+        <div class="row g-5 align-items-center">
+            <div class="col-md-12 col-lg-7">
+                <h4 class="mb-3 text-secondary">Hải Sản Tươi Sống 100% Trong Ngày</h4>
+                <h1 class="mb-5 display-3 text-primary">Hải Sản Cao Cấp & Đồ Biển Tươi Ngon</h1>
+                <form th:action="@{/shop}" method="get" class="position-relative mx-auto">
+                    <input name="keyword" class="form-control border-2 border-secondary w-75 py-3 px-4 rounded-pill" type="text" placeholder="Tìm kiếm hải sản...">
+                    <button type="submit" class="btn btn-primary border-2 border-secondary py-3 px-4 position-absolute rounded-pill text-white h-100" style="top: 0; right: 25%;">Tìm Kiếm</button>
+                </form>
+            </div>
+            <div class="col-md-12 col-lg-5">
+                <div id="carouselId" class="carousel slide position-relative" data-bs-ride="carousel">
+                    <div class="carousel-inner" role="listbox">
+                        <div class="carousel-item active rounded">
+                            <img th:src="@{/img/cac loai tom.jpg}" class="img-fluid w-100 h-100 bg-secondary rounded" alt="First slide">
+                            <a th:href="@{/shop(category='Tôm Các Loại')}" class="btn px-4 py-2 text-white rounded">Các Loại Tôm</a>
+                        </div>
+                        <div class="carousel-item rounded">
+                            <img th:src="@{/img/hai_snar.jpg}" class="img-fluid w-100 h-100 rounded" alt="Second slide">
+                            <a th:href="@{/shop(category='Cua & Ghẹ')}" class="btn px-4 py-2 text-white rounded">Cua & Ghẹ Biển</a>
+                        </div>
+                    </div>
+                    <button class="carousel-control-prev" type="button" data-bs-target="#carouselId" data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">Previous</span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#carouselId" data-bs-slide="next">
+                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">Next</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="container-fluid featurs py-5">
+    <div class="container py-5">
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="featurs-item text-center rounded bg-light p-4">
+                    <div class="featurs-icon btn-square rounded-circle bg-secondary mb-5 mx-auto">
+                        <i class="fas fa-car-side fa-3x text-white"></i>
+                    </div>
+                    <div class="featurs-content text-center">
+                        <h5>Giao Hàng Hỏa Tốc</h5>
+                        <p class="mb-0">Miễn phí cho đơn từ 500k</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="featurs-item text-center rounded bg-light p-4">
+                    <div class="featurs-icon btn-square rounded-circle bg-secondary mb-5 mx-auto">
+                        <i class="fas fa-user-shield fa-3x text-white"></i>
+                    </div>
+                    <div class="featurs-content text-center">
+                        <h5>Thanh Toán An Toàn</h5>
+                        <p class="mb-0">Bảo mật giao dịch 100%</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="featurs-item text-center rounded bg-light p-4">
+                    <div class="featurs-icon btn-square rounded-circle bg-secondary mb-5 mx-auto">
+                        <i class="fas fa-exchange-alt fa-3x text-white"></i>
+                    </div>
+                    <div class="featurs-content text-center">
+                        <h5>Đổi Trả Uy Tín</h5>
+                        <p class="mb-0">Bao ăn, 1 đổi 1 </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="featurs-item text-center rounded bg-light p-4">
+                    <div class="featurs-icon btn-square rounded-circle bg-secondary mb-5 mx-auto">
+                        <i class="fa fa-phone-alt fa-3x text-white"></i>
+                    </div>
+                    <div class="featurs-content text-center">
+                        <h5>Hỗ Trợ 24/7</h5>
+                        <p class="mb-0">Tư vấn và giải đáp mọi lúc</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container-fluid fruite py-5">
+    <div class="container py-5">
+        <div class="tab-class text-center">
+            <div class="row g-4">
+                <div class="col-lg-4 text-start">
+                    <h1>Sản Phẩm Đang Bán</h1>
+                </div>
+                <div class="col-lg-8 text-end">
+                    <ul class="nav nav-pills d-inline-flex text-center mb-5">
+                        <li class="nav-item">
+                            <a class="d-flex m-2 py-2 bg-light rounded-pill active" data-bs-toggle="pill" href="#tab-1">
+                                <span class="text-dark" style="width: 130px;">Tất Cả Hải Sản</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="tab-content">
+                <div id="tab-1" class="tab-pane fade show p-0 active">
+                    <div class="row g-4">
+                        <div class="col-lg-12">
+                            <div class="row g-4" id="product-list">
+                                <div class="col-md-6 col-lg-4 col-xl-3" th:each="product : ${products}">
+                                    <div class="rounded position-relative fruite-item h-100 d-flex flex-column">
+                                        <div class="fruite-img">
+                                            <a th:href="@{/shop-detail/{id}(id=${product.id})}">
+                                                <img th:src="@{'/img/' + ${product.imageUrl != null ? product.imageUrl : 'default-seafood.jpg'}}"
+                                                     class="img-fluid w-100 rounded-top" th:alt="${product.name}" style="height: 230px; object-fit: cover;">
+                                            </a>
+                                        </div>
+                                        <div class="text-white bg-secondary px-3 py-1 rounded position-absolute" style="top: 10px; left: 10px;"
+                                             th:text="${product.category != null ? product.category.name : 'Hải sản'}">Danh Mục</div>
+
+                                        <div th:if="${session.loggedInUser != null and session.loggedInUser.role == 'ADMIN'}"
+                                             class="position-absolute" style="top: 10px; right: 10px; z-index: 10;">
+                                            <a th:href="@{/admin/products/edit/{id}(id=${product.id})}" class="btn btn-danger btn-md-square rounded-circle shadow" title="Sửa nhanh sản phẩm này">
+                                                <i class="fas fa-edit text-white"></i>
+                                            </a>
+                                        </div>
+
+                                        <div class="p-4 border border-secondary border-top-0 rounded-bottom flex-grow-1 d-flex flex-column">
+                                            <a th:href="@{/shop-detail/{id}(id=${product.id})}">
+                                                <h4 class="text-truncate" th:title="${product.name}" th:text="${product.name}">Tên sản phẩm</h4>
+                                            </a>
+                                            <p style="height: 65px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;"
+                                               th:text="${product.description}">Mô tả</p>
+                                            <div class="d-flex justify-content-between flex-lg-wrap align-items-center mt-auto">
+                                                <p class="text-dark fs-5 fw-bold mb-0"
+                                                   th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT')} + ' đ'">Giá</p>
+
+                                                <form th:action="@{/cart/add}" method="post" class="m-0">
+                                                    <input type="hidden" name="productId" th:value="${product.id}">
+                                                    <input type="hidden" name="quantity" value="1">
+                                                    <button type="submit" class="btn border border-secondary rounded-pill px-3 text-primary">
+                                                        <i class="fa fa-shopping-bag me-2 text-primary"></i> Mua Ngay
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div th:if="${products == null or products.isEmpty()}" class="w-100 text-center text-muted p-5">
+                                    <i class="fas fa-box-open fa-3x mb-3"></i>
+                                    <h5>Hiện tại chưa có hải sản nào trong kho!</h5>
+                                </div>
+
+                                <div class="col-12" th:if="${totalPages != null and totalPages > 1}">
+                                    <div class="pagination d-flex justify-content-center mt-5">
+                                        <a th:href="@{/(pageNo=${currentPage - 1})}"
+                                           class="rounded" th:classappend="${currentPage == 1 ? 'disabled' : ''}">&laquo;</a>
+
+                                        <a th:each="i : ${#numbers.sequence(1, totalPages)}"
+                                           th:href="@{/(pageNo=${i})}"
+                                           class="rounded" th:classappend="${currentPage == i ? 'active' : ''}" th:text="${i}">1</a>
+
+                                        <a th:href="@{/(pageNo=${currentPage + 1})}"
+                                           class="rounded" th:classappend="${currentPage == totalPages ? 'disabled' : ''}">&raquo;</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container-fluid service py-5">
+    <div class="container py-5">
+        <div class="row g-4 justify-content-center">
+            <div class="col-md-6 col-lg-4">
+                <a th:href="@{/shop}">
+                    <div class="service-item bg-secondary rounded border border-secondary">
+                        <img th:src="@{/img/hàu sữa.jpg}" class="img-fluid rounded-top w-100" alt="Hàu sữa">
+                        <div class="px-4 rounded-bottom">
+                            <div class="service-content bg-primary text-center p-4 rounded">
+                                <h5 class="text-white">Hàu Sữa Mới Về</h5>
+                                <h3 class="mb-0">Giảm 20%</h3>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <a th:href="@{/shop}">
+                    <div class="service-item bg-dark rounded border border-dark">
+                        <img th:src="@{/img/tom cua.jpg}" class="img-fluid rounded-top w-100" alt="Tôm Cua">
+                        <div class="px-4 rounded-bottom">
+                            <div class="service-content bg-light text-center p-4 rounded">
+                                <h5 class="text-primary">Tôm Cua Tươi Sống</h5>
+                                <h3 class="mb-0">Freeship</h3>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <a th:href="@{/shop}">
+                    <div class="service-item bg-primary rounded border border-primary">
+                        <img th:src="@{/img/hải sản nhập khẩu.jpg}" class="img-fluid rounded-top w-100" alt="Hải sản nhập">
+                        <div class="px-4 rounded-bottom">
+                            <div class="service-content bg-secondary text-center p-4 rounded">
+                                <h5 class="text-white">Hải Sản Nhập Khẩu</h5>
+                                <h3 class="mb-0">Khuyến Mãi Lớn</h3>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container-fluid py-5">
+    <div class="container py-5">
+        <div class="text-center mx-auto mb-5" style="max-width: 700px;">
+            <h1 class="display-4">Sản Phẩm Bán Chạy</h1>
+            <p>Thưởng thức những món hải sản cao cấp, được khách hàng yêu thích và đặt mua nhiều nhất trong tuần qua tại SeafoodStore.</p>
+        </div>
+        <div class="row g-4">
+
+            <div class="col-lg-6 col-xl-4">
+                <div class="p-4 rounded bg-light">
+                    <div class="row align-items-center">
+                        <div class="col-6">
+                            <img th:src="@{/img/cua-hoang-de.jpg}" class="img-fluid rounded-circle w-100" alt="">
+                        </div>
+                        <div class="col-6">
+                            <a href="#" class="h5">Cua Hoàng Đế</a>
+                            <div class="d-flex my-3">
+                                <i class="fas fa-star text-primary"></i>
+                                <i class="fas fa-star text-primary"></i>
+                                <i class="fas fa-star text-primary"></i>
+                                <i class="fas fa-star text-primary"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <h4 class="mb-3">1.800.000 đ</h4>
+                            <form th:action="@{/cart/add}" method="post" class="m-0">
+                                <input type="hidden" name="productId" value="9">
+                                <input type="hidden" name="quantity" value="1">
+                                <button type="submit" class="btn border border-secondary rounded-pill px-3 text-primary"><i class="fa fa-shopping-bag me-2 text-primary"></i> Thêm</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6 col-xl-4">
+                <div class="p-4 rounded bg-light">
+                    <div class="row align-items-center">
+                        <div class="col-6">
+                            <img th:src="@{/img/tom-hum-alaska.jpg}" class="img-fluid rounded-circle w-100" alt="">
+                        </div>
+                        <div class="col-6">
+                            <a href="#" class="h5">Tôm Hùm Alaska</a>
+                            <div class="d-flex my-3">
+                                <i class="fas fa-star text-primary"></i>
+                                <i class="fas fa-star text-primary"></i>
+                                <i class="fas fa-star text-primary"></i>
+                                <i class="fas fa-star text-primary"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <h4 class="mb-3">1.250.000 đ</h4>
+                            <form th:action="@{/cart/add}" method="post" class="m-0">
+                                <input type="hidden" name="productId" value="2">
+                                <input type="hidden" name="quantity" value="1">
+                                <button type="submit" class="btn border border-secondary rounded-pill px-3 text-primary"><i class="fa fa-shopping-bag me-2 text-primary"></i> Thêm</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6 col-xl-4">
+                <div class="p-4 rounded bg-light">
+                    <div class="row align-items-center">
+                        <div class="col-6">
+                            <img th:src="@{/img/ca mu do.jpg}" class="img-fluid rounded-circle w-100" alt="">
+                        </div>
+                        <div class="col-6">
+                            <a href="#" class="h5">Cá Mú Đỏ</a>
+                            <div class="d-flex my-3">
+                                <i class="fas fa-star text-primary"></i>
+                                <i class="fas fa-star text-primary"></i>
+                                <i class="fas fa-star text-primary"></i>
+                                <i class="fas fa-star text-primary"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <h4 class="mb-3">850.000 đ</h4>
+                            <form th:action="@{/cart/add}" method="post" class="m-0">
+                                <input type="hidden" name="productId" value="17">
+                                <input type="hidden" name="quantity" value="1">
+                                <button type="submit" class="btn border border-secondary rounded-pill px-3 text-primary"><i class="fa fa-shopping-bag me-2 text-primary"></i> Thêm</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div class="container-fluid bg-dark text-white-50 footer pt-5 mt-5">
+    <div class="container py-5">
+        <div class="pb-4 mb-4" style="border-bottom: 1px solid rgba(226, 175, 24, 0.5) ;">
+            <div class="row g-4">
+                <div class="col-lg-3">
+                    <a th:href="@{/index}">
+                        <h1 class="text-primary mb-0">SeafoodStore</h1>
+                        <p class="text-secondary mb-0">Hải sản đánh bắt trong ngày</p>
+                    </a>
+                </div>
+                <div class="col-lg-6">
+                    <div class="position-relative mx-auto">
+                        <input class="form-control border-0 w-100 py-3 px-4 rounded-pill" type="email" placeholder="Nhập Email của bạn">
+                        <button type="submit" class="btn btn-primary border-0 border-secondary py-3 px-4 position-absolute rounded-pill text-white" style="top: 0; right: 0;">Đăng Ký</button>
+                    </div>
+                </div>
+                <div class="col-lg-3">
+                    <div class="d-flex justify-content-end pt-3">
+                        <a class="btn  btn-outline-secondary me-2 btn-md-square rounded-circle" href=""><i class="fab fa-twitter"></i></a>
+                        <a class="btn btn-outline-secondary me-2 btn-md-square rounded-circle" href=""><i class="fab fa-facebook-f"></i></a>
+                        <a class="btn btn-outline-secondary me-2 btn-md-square rounded-circle" href=""><i class="fab fa-youtube"></i></a>
+                        <a class="btn btn-outline-secondary btn-md-square rounded-circle" href=""><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row g-5">
+            <div class="col-lg-3 col-md-6">
+                <div class="footer-item">
+                    <h4 class="text-light mb-3">Vì sao chọn chúng tôi?</h4>
+                    <p class="mb-4">Chúng tôi cam kết cung cấp hải sản tươi sống 100%, không chất bảo quản, giao hàng siêu tốc và áp dụng chính sách bao ăn, 1 đổi 1 tận nhà để khách hàng luôn yên tâm.</p>
+                    <a href="" class="btn border-secondary py-2 px-4 rounded-pill text-primary">Xem Thêm</a>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="d-flex flex-column text-start footer-item">
+                    <h4 class="text-light mb-3">Thông Tin Cửa Hàng</h4>
+                    <a class="btn-link" href="">Về Chúng Tôi</a>
+                    <a class="btn-link" th:href="@{/contact}">Liên Hệ</a>
+                    <a class="btn-link" href="">Chính Sách Bảo Mật</a>
+                    <a class="btn-link" href="">Điều Khoản Sử Dụng</a>
+                    <a class="btn-link" href="">Chính Sách Đổi Trả</a>
+                    <a class="btn-link" href="">Câu Hỏi Thường Gặp</a>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="d-flex flex-column text-start footer-item">
+                    <h4 class="text-light mb-3">Tài Khoản</h4>
+                    <a class="btn-link" href="">Tài Khoản Của Tôi</a>
+                    <a class="btn-link" href="">Chi Tiết Cửa Hàng</a>
+                    <a class="btn-link" th:href="@{/cart}">Giỏ Hàng</a>
+                    <a class="btn-link" href="">Sản Phẩm Yêu Thích</a>
+                    <a class="btn-link" href="">Lịch Sử Đơn Hàng</a>
+                    <a class="btn-link" href="">Khách Mua Sỉ</a>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="footer-item">
+                    <h4 class="text-light mb-3">Liên Hệ</h4>
+                    <p>Địa chỉ: TP. Hồ Chí Minh, Việt Nam</p>
+                    <p>Email: contact@seafoodstore.com</p>
+                    <p>Hotline: +0123 4567 8910</p>
+                    <p>Phương thức thanh toán</p>
+                    <img th:src="@{/img/payment.png}" class="img-fluid" alt="">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="container-fluid copyright bg-dark py-4">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
+                <span class="text-light"><a href="#"><i class="fas fa-copyright text-light me-2"></i>SeafoodStore</a>, Đã đăng ký bản quyền.</span>
+            </div>
+            <div class="col-md-6 my-auto text-center text-md-end text-white">
+                Thiết kế bởi <a class="border-bottom" href="#">Nhóm của bạn</a>
+            </div>
+        </div>
+    </div>
+</div>
+<a href="#" class="btn btn-primary border-3 border-primary rounded-circle back-to-top"><i class="fa fa-arrow-up"></i></a>
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script th:src="@{/lib/easing/easing.min.js}"></script>
+<script th:src="@{/lib/waypoints/waypoints.min.js}"></script>
+<script th:src="@{/lib/lightbox/js/lightbox.min.js}"></script>
+<script th:src="@{/lib/owlcarousel/owl.carousel.min.js}"></script>
+<script th:src="@{/js/main.js}"></script>
+
+</body>
+</html>

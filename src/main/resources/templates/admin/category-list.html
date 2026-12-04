@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/admin-layout}">
+<body>
+
+<div layout:fragment="content">
+    <div class="container-fluid">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+                <h4 class="mb-0 text-primary"><i class="fas fa-tags me-2"></i>Danh Sách Danh Mục</h4>
+                <a th:href="@{/admin/categories/add}" class="btn btn-success"><i class="fas fa-plus me-1"></i> Thêm Danh Mục Mới</a>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover align-middle text-center mb-0">
+                    <thead class="table-primary">
+                    <tr>
+                        <th style="width: 100px;">ID</th>
+                        <th style="width: 250px;">Tên Danh Mục</th>
+                        <th>Mô Tả</th>
+                        <th style="width: 200px;">Thao Tác</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="category : ${categories}">
+                        <td th:text="${category.id}">1</td>
+                        <td class="fw-bold text-dark" th:text="${category.name}">Tên Danh Mục</td>
+                        <td class="text-start px-4" th:text="${category.description != null and category.description != '' ? category.description : 'Không có mô tả'}">Mô tả</td>
+                        <td>
+                            <a th:href="@{/admin/categories/edit/{id}(id=${category.id})}" class="btn btn-sm btn-primary"><i class="fas fa-edit"></i> Sửa</a>
+                            <a th:href="@{/admin/categories/delete/{id}(id=${category.id})}" class="btn btn-sm btn-danger ms-1"
+                               onclick="return confirm('Bạn có chắc chắn muốn xóa danh mục này không? Lưu ý: Việc xóa danh mục có thể ảnh hưởng đến các sản phẩm thuộc danh mục này.');"><i class="fas fa-trash"></i> Xóa</a>
+                        </td>
+                    </tr>
+                    <tr th:if="${categories == null or categories.isEmpty()}">
+                        <td colspan="4" class="text-center py-5 text-muted">
+                            <i class="fas fa-tags fa-3x mb-3 d-block"></i>
+                            <h5>Chưa có danh mục nào trong hệ thống!</h5>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard</title>
+    <link th:href="@{/css/bootstrap.min.css}" rel="stylesheet">
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css"/>
+</head>
+<body class="bg-light">
+
+<div class="d-flex">
+    <div class="bg-dark text-white p-3" style="width: 250px; min-height: 100vh;">
+        <h4>SEAFOOD ADMIN</h4>
+        <hr>
+        <ul class="nav nav-pills flex-column mb-auto">
+            <li class="nav-item"><a th:href="@{/admin/revenue}" class="nav-link text-white"><i class="fas fa-chart-line me-2"></i> Doanh Thu</a></li>
+            <li class="nav-item"><a th:href="@{/admin/products}" class="nav-link text-white"><i class="fas fa-boxes me-2"></i> Sản Phẩm</a></li>
+            <li class="nav-item"><a th:href="@{/admin/categories}" class="nav-link text-white"><i class="fas fa-tags me-2"></i> Danh Mục</a></li>
+            <li class="nav-item"><a th:href="@{/admin/orders}" class="nav-link text-white"><i class="fas fa-receipt me-2"></i> Đơn Hàng</a></li>
+        </ul>
+        <hr>
+        <a th:href="@{/}" class="btn btn-danger w-100">Quay Lại Trang Chủ</a>
+    </div>
+
+    <div class="flex-grow-1 p-4">
+        <div layout:fragment="content"></div>
+    </div>
+</div>
+</body>
+</html>

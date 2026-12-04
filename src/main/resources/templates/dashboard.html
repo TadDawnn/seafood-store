@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Thống Kê Doanh Thu - Admin</title>
+    <link th:href="@{/css/bootstrap.min.css}" rel="stylesheet">
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css"/>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+    <div class="container-fluid">
+        <a class="navbar-brand fw-bold text-warning" href="#">SEAFOOD ADMIN</a>
+        <div class="collapse navbar-collapse">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link active" th:href="@{/admin/revenue}">Biểu Đồ Doanh Thu</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/admin/products}">Quản lý Sản Phẩm</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/admin/orders}">Quản lý Đơn Hàng</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container mb-5">
+    <div class="card shadow-sm mb-4">
+        <div class="card-body d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 text-primary">Bộ Lọc Thời Gian</h5>
+            <form th:action="@{/admin/revenue}" method="get" class="d-flex">
+                <input type="date" name="date" th:value="${selectedDate}" class="form-control me-2" required>
+                <button type="submit" class="btn btn-primary">Xem Báo Cáo</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card bg-primary text-white shadow-sm h-100">
+                <div class="card-body">
+                    <h6>Tổng Doanh Thu Ngày Chọn</h6>
+                    <h3 th:text="${#numbers.formatDecimal(dailyRevenue, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-success text-white shadow-sm h-100">
+                <div class="card-body">
+                    <h6>Tổng Doanh Thu Tháng Chọn</h6>
+                    <h3 th:text="${#numbers.formatDecimal(monthlyRevenue, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-danger text-white shadow-sm h-100">
+                <div class="card-body">
+                    <h6>Tổng Doanh Thu Năm Chọn</h6>
+                    <h3 th:text="${#numbers.formatDecimal(yearlyRevenue, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-white"><h5 class="mb-0">Biểu Đồ Doanh Thu 7 Ngày Gần Nhất</h5></div>
+        <div class="card-body">
+            <canvas id="revenueChart" height="100"></canvas>
+        </div>
+    </div>
+</div>
+
+<script th:inline="javascript">
+    // Lấy dữ liệu mảng từ Spring Boot truyền sang
+    const labels = /*[[${chartLabels}]]*/ [];
+    const dataValues = /*[[${chartData}]]*/ [];
+
+    const ctx = document.getElementById('revenueChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar', // Vẽ biểu đồ cột
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Doanh thu (VNĐ)',
+                data: dataValues,
+                backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                borderColor: 'rgba(54, 162, 235, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+</script>
+</body>
+</html>
